@@ -32,7 +32,7 @@
 		"vite": "^6.0.0"
 	},
 	"dependencies": {
-		"@auth/sveltekit": "^1.7.4",
+		"@auth/sveltekit": "^1.11.3",
 		"@floating-ui/dom": "^1.6.12",
 		"@mecha_agent_inference_client/sveltekit": "^1.5.1",
 		"@tailwindcss/container-queries": "^0.1.1",

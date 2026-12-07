@@ -68,8 +68,8 @@ export const { handle, signIn, signOut } = SvelteKitAuth({
                 return true
             }
 
-            const responseBody = await response.json();
-            throw new SigningError(responseBody.error || "Unexpected Error");
+            const responseBody = await response.json().catch(() => ({}));
+            throw new SigningError(responseBody?.error || `Sign-up failed (${response.status})`);
 
         },
         jwt({ token, user }) {

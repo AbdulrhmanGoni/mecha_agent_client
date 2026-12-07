@@ -12,8 +12,15 @@ const handlers = createRouteHandler({
 
 async function auth(e: RequestEvent) {
     const session = await e.locals.auth();
-    e.request.headers.set("userEmail", String(session?.user?.email));
-    return handlers(e)
+
+    // Incoming request headers can be immutable in some runtimes,
+    // so clone the request before attaching the user's email.
+    const request = new Request(e.request, {
+        headers: new Headers(e.request.headers),
+    });
+    request.headers.set("userEmail", String(session?.user?.email));
+
+    return handlers(request);
 }
 
 export { auth as GET, auth as POST };

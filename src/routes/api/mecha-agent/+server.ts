@@ -1,6 +1,7 @@
-import { SERVER_HOST, NODE_ENV } from "$env/static/private";
+import { dev } from "$app/environment";
+import { SERVER_HOST } from "$env/static/private";
 import { handler } from "@mecha_agent_inference_client/sveltekit/server";
 
 export const fallback = handler({
-    serverHost: NODE_ENV == "development" ? SERVER_HOST : undefined
+    serverHost: dev ? SERVER_HOST : undefined
 })

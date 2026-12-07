@@ -1,4 +1,3 @@
-import { NODE_ENV } from "$env/static/private";
 import serverFetchAPI from "$lib/functions/serverFetchAPI.js";
 
 export async function GET({ cookies }) {
@@ -6,7 +5,8 @@ export async function GET({ cookies }) {
 
     const json = await response.json();
     if (json.error && json.error.startsWith("Invalid Token")) {
-        cookies.delete(`${NODE_ENV === "production" ? "__Secure-" : ""}authjs.session-token`, { path: "/" });
+        cookies.delete("__Secure-authjs.session-token", { path: "/" });
+        cookies.delete("authjs.session-token", { path: "/" });
     }
 
     return Response.json(json, { status: response.status });
