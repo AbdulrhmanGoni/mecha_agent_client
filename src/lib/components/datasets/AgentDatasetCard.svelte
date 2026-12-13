@@ -24,7 +24,7 @@
 		</div>
 	{:else if datasetPageState.error}
 		{datasetPageState.error}
-	{:else if datasetPageState.isFetched && datasetPageState.dataset}
+	{:else if datasetPageState.isFetched && datasetPageState.dataset?.id === agentPageState.agent?.datasetId}
 		<div>
 			<div class="mb-2 flex items-center gap-2">
 				<span class="iconify size-7 hugeicons--database"></span>

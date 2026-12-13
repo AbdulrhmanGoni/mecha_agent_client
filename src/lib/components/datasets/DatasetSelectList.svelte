@@ -9,6 +9,7 @@
 	import type { Writable } from 'svelte/store';
 	import { agentPageState } from '../../../stores/agentPage.svelte';
 	import { agentsState } from '../../../stores/agents.svelte';
+	import { fetchDataset } from '../../../stores/datasetPage.svelte';
 
 	const toast = getToastStore();
 
@@ -25,6 +26,8 @@
 					if (agentPageState.agent) {
 						agentPageState.agent.datasetId = dataset.id;
 					}
+
+					fetchDataset(dataset.id);
 
 					if (agentsState.agents.length) {
 						agentsState.agents = agentsState.agents.map((agent) => {
