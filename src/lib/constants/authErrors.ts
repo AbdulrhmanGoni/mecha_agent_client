@@ -26,7 +26,7 @@ const authErrorMessages: Record<string, AuthErrorDisplay> = {
 	},
 	wrong_signing_method: {
 		title: 'Another method was used',
-		message: 'This email already has an account. Continue with the provider you originally signed up with.'
+		message: 'This email already has an account. Use the method originally signed up with.'
 	},
 	user_already_exists: {
 		title: 'Account already exists',
