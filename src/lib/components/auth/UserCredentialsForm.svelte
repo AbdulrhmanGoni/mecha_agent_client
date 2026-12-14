@@ -7,6 +7,7 @@
 	import ShowAndHidePasswordButton from '../shared/ShowAndHidePasswordButton.svelte';
 	import { getAuthErrorMessage, type AuthErrorDisplay } from '$lib/constants/authErrors';
 	import { fetchUserData } from '../../../stores/userData.svelte';
+	import clientFetchAPI from '$lib/functions/clientFetchAPI';
 
 	type UserCredentialsFormProps = {
 		isNewUser: boolean;
@@ -21,6 +22,8 @@
 	const { isNewUser }: UserCredentialsFormProps = $props();
 
 	let newUser: NewUser | undefined = $state(undefined);
+	let enteredEmail = $state('');
+	let enteredPassword = $state('');
 	let openOtpFormFor: string | undefined = $state();
 	let formError: AuthErrorDisplay | null = $state(null);
 	let submitting = $state(false);
@@ -40,7 +43,14 @@
 			const res = await signIn('credentials', { ...credentials, redirect: false });
 
 			if (res?.error) {
-				formError = getAuthErrorMessage(res.code ?? res.error);
+				const code = res.code ?? res.error;
+				formError = getAuthErrorMessage(code);
+
+				if (isNewUser && (code === 'user_already_exists' || code === 'wrong_signing_method')) {
+					openOtpFormFor = undefined;
+					enteredPassword = '';
+					void goto('/sign-in', { replaceState: true });
+				}
 				return;
 			}
 
@@ -55,16 +65,39 @@
 		}
 	}
 
+	async function checkEmailAndOpenOtp(email: string) {
+		if (submitting) return;
+
+		submitting = true;
+		formError = null;
+
+		try {
+			const exists = await clientFetchAPI<boolean>({
+				path: `/api/verify-email?email=${encodeURIComponent(email)}&checkExistance=true`
+			});
+
+			if (exists) {
+				formError = getAuthErrorMessage('user_already_exists');
+				return;
+			}
+
+			openOtpFormFor = email;
+		} catch (error) {
+			console.error('Failed to check email existence', error);
+			formError = getAuthErrorMessage('unexpected_error');
+		} finally {
+			submitting = false;
+		}
+	}
+
 	function submitHandler(e: SubmitFormEvent) {
 		e.preventDefault();
 		const formData = new FormData(e.currentTarget);
 
-		const email = formData.get('email')?.toString()!;
-
 		newUser = {
 			username: formData.get('username') as string,
-			email,
-			password: formData.get('password') as string
+			email: enteredEmail,
+			password: enteredPassword
 		};
 
 		if (!isNewUser) {
@@ -72,7 +105,7 @@
 			return;
 		}
 
-		openOtpFormFor = email;
+		void checkEmailAndOpenOtp(enteredEmail);
 	}
 
 	let showPassword = $state(false);
@@ -130,6 +163,7 @@
 					<span>Email</span>
 					<input
 						class="input variant-form-material"
+						bind:value={enteredEmail}
 						name="email"
 						type="email"
 						placeholder="Enter your email"
@@ -144,6 +178,7 @@
 					</div>
 					<input
 						class="input variant-form-material"
+						bind:value={enteredPassword}
 						name="password"
 						type={showPassword ? 'text' : 'password'}
 						placeholder="Enter your password"
