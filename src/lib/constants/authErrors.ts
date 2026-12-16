@@ -11,7 +11,6 @@ const fallbackError: AuthErrorDisplay = {
 };
 
 const authErrorMessages: Record<string, AuthErrorDisplay> = {
-	// Same copy on purpose: don't reveal whether the account exists.
 	no_user: {
 		title: 'Sign-in failed',
 		message: 'Invalid email or password.'
